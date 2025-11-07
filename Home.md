@@ -1,9 +1,9 @@
 # Basic architectural principles
 
-The `openprescribing` Django project is split into two apps: `datastore` and `webapp`.
+The `openprescribing` Django project is split into two apps: `data` and `web`.
 
 
-## `datastore`
+## The `data` app
 
 This is responsible for fetching, ingesting and querying prescribing data and all related metadata. Note that "querying" here involves any not just issuing SQL queries but also any heavy number crunching required to make the results useful. It doesn't do anything related to the web frontend, or with managing users or sending emails etc. 
 
@@ -17,34 +17,34 @@ It manages its own data across two database files stored on disk:
 
 DuckDB has a feature whereby multiple database files, including SQLite files, can be ATTACHed and queried together as if they were a single database. This allows us to present the prescribing data and all the other metadata from SQLite behind a single, unified SQL interface.
 
-Only the `datastore` app can write to these databases. This should happen relatively infrequently (hourly, at most; for many data sources: weekly or monthly) and only when there is new data to ingest.
+Only the `data` app can write to these databases. This should happen relatively infrequently (hourly, at most; for many data sources: weekly or monthly) and only when there is new data to ingest.
 
 We may decide to back these up somewhere, but in principle they can always be fully rebuilt from previously fetched data (assuming that itself is backed up somewhere).
 
 Because these databases only contain public data there is no issue copying them to developer laptops for debugging or development purposes.
 
 
-## `webapp`
+## The `web` app
 
 This is responsible for everything else which includes the web frontend, rendering charts, managing alert subscriptions and sending emails.
 
 It has its own database which can run on any reasonable RDBMS (e.g. Postgres) and stores user data, alert subscriptions, saved searches etc.
 
-The `webapp` has read-only access to the `datastore` databases. This is both via the standard Django mechanisms of importing models from `datastore` and running ORM queries, and also via any methods which the `datastore` app makes available for interacting with the data in DuckDB.
+The `web` app has read-only access to the `data` app databases. This is both via the standard Django mechanisms of importing models from `data` and running ORM queries, and also via any methods which the `data` app makes available for interacting with the data in DuckDB.
 
 This should be regularly backed up and, as it may contain user PII, treated with appropriate sensitivity.
 
 
 ## Fetching and ingesting
 
-Fetching and ingesting data is solely the concern of the `datastore` app. We treat these as separate steps: fetching involves pulling in data from an external source and persisting it to disk in an appropriate format; ingesting involves processing that data and writing it into the database.
+Fetching and ingesting data is solely the concern of the `data` app. We treat these as separate steps: fetching involves pulling in data from an external source and persisting it to disk in an appropriate format; ingesting involves processing that data and writing it into the database.
 
 We will have many different fetchers and ingestors. We'd expect them _mostly_ to line up one-to-one but not completely: there will be ingestors which use data fetched from multiple sources, or multiple different ingestors using the same fetched data.
 
 As an example, we might have code that looks like this:
 ```
 openprescribing/
-    datastore/
+    data/
         fetchers/
             prescribing.py
             list_size.py
