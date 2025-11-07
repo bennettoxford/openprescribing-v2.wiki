@@ -9,10 +9,10 @@ This is responsible for fetching, ingesting and querying prescribing data and al
 
 It manages its own data across two database files stored on disk:
 
- * **A SQLite database**
+ * **A SQLite database**<br>
    This is a vanilla SQLite database managed by Django in the normal way with normal Django models.
 
- * **A DuckDB database**
+ * **A DuckDB database**<br>
    This contains all the practice-level data (prescribing and list size). Due to the data volumes we need to use DuckDB to be able to store and query this data efficiently. However DuckDB has a some downsides compared to SQLite. In particular, while it allows for multiple readers it does not allow for a writer and reader to be simultaneously connected. This means that updating the data require us to build a new database file and swap it into place. So we use SQLite where we can and DuckDB where we have to.
 
 DuckDB has a feature whereby multiple database files, including SQLite files, can be ATTACHed and queried together as if they were a single database. This allows us to present the prescribing data and all the other metadata from SQLite behind a single, unified SQL interface.
