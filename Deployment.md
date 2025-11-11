@@ -9,3 +9,7 @@ The dokku app is called `openprescribing` while the docker image is called `open
 On dokku5, run:
 
     $ dokku config:set openprescribing KEY=value
+
+## File storage
+
+`/var/lib/dokku/data/storage/openprescribing/` is mounted inside the running docker container at `/storage/`.
