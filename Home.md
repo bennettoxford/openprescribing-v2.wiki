@@ -5,7 +5,7 @@ The `openprescribing` Django project is split into two apps: `data` and `web`.
 
 ## The `data` app
 
-This is responsible for fetching, ingesting and querying prescribing data and all related metadata. Note that "querying" here involves any not just issuing SQL queries but also any heavy number crunching required to make the results useful. It doesn't do anything related to the web frontend, or with managing users or sending emails etc. 
+This is responsible for fetching, ingesting and querying prescribing data and all related metadata. Note that "querying" here involves not just issuing SQL queries but also any heavy number crunching required to make the results useful. It doesn't do anything related to the web frontend, or with managing users or sending emails etc. 
 
 It manages its own data across two database files stored on disk:
 
