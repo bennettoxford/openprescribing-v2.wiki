@@ -1,5 +1,7 @@
 The `data` app has three responsibilities: fetching, ingesting and querying data.
 
+Read the [[high-level architecture|01:-High%E2%80%90Level-Architecture]] page to see how this app fits in to the system as a whole.
+
 ## Fetching and Ingesting
 
 Though they are closely related, we treat fetching and ingesting as separate steps: fetching involves pulling in data from an external source and persisting it to disk in an appropriate format; ingesting involves processing that data and writing it into the database.
