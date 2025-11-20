@@ -1,6 +1,6 @@
 The `data` app has three responsibilities: fetching, ingesting and querying data.
 
-Read the [[high-level architecture|01:-High-Level-Architecture]] page to see how this app fits in to the system as a whole.
+Read the [[high-level architecture|01-‐-High‐Level-Architecture]] page to see how this app fits in to the system as a whole.
 
 ## Fetching and Ingesting
 
