@@ -96,4 +96,39 @@ Both fetchers and ingestors should follow some common key principles:
 
 ## Querying
 
-...
+The `data` app provides two interfaces for the `web` app to query its data:
+ * Django models imported from `openprescribing.data.models`
+ * The `openprescribing.data.rxdb` module
+
+
+### Django models
+
+All models exposed in `openprescribing.data.models` are available for querying in the usual way. These live in a separate database to that used by the `web` app, but a database router class defined in `settings.py` ensures that this is handled transparently. The `web` app should not write to these models but at present nothing enforces this. We could perhaps set an environment variable in `wsgi.py` which configures a read-only connection for the web process if we thought that was worthwhile.
+
+
+### The `rxdb` module
+
+This gives read-only access to the unified DuckDB/SQLite database storing all prescribing data and other metadata.
+
+It provides a `get_cursor()` context manager which returns a DB-API 2.0 compatible database cursor:
+```python
+with rxdb.get_cursor() as cursor:
+    results = cursor.execute("SELECT ...").fetchall() 
+```
+
+In addition to this it provides a `get_practice_date_matrix()` function for efficiently summing prescribing values grouped by practice and date, which is one the core operations OpenPrescribing needs to perform:
+```python
+with rxdb.get_cursor() as cursor:
+    pdm = rxdb.get_practice_data_matrix(
+        cursor,
+        """
+        SELECT practice_id, date_id, items AS value
+        FROM prescribing
+        WHERE bnf_code LIKE '0212000B0%'
+        """
+    )
+```
+
+The result of this is a 2D array where the rows represent practices and the columns represent dates.
+
+To make working with such objects easier the type returned is a custom `LabelledMatrix` object. This is a thin wrapper around the underlying `numpy.ndarray` object we use to store the values, but it carries with it labels for the rows and columns – which in this case are practice IDs (as strings like `"K81645"`) and dates (as `datetime.date()` values).
