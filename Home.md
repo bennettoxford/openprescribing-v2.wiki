@@ -69,10 +69,17 @@ Both fetchers and ingestors should follow some common key principles:
  * They should use the standard Python logging methods to report on their activity.
  * They should consistently log at level `INFO` when reporting on actual work being done and `DEBUG` when they are checking if there is work to be done. This allows us to run them in a "cron friendly" mode where they output nothing at all if there is nothing to do.
 
+
 ### Fetchers
 
-... to be continued ...
-
+ * Fetchers are passed a directory in which to store files and they should write files to a sub-directory named after themselves e.g. the `prescribing` fetcher should write its files to `download_dir / "prescribing"`.
+ * They should not assume this directory exists and should create it if needed.
+ * They should also use their own name as a prefix on any files they create e.g. the `prescribing` fetcher should produce files matching `downloads/prescribing/prescribing_*`. (This makes it immediately obvious where a file came from even when missing the directory context.)
+ * They should name files such that the lexically greatest file is always the most recent version. Often we can do this by putting the publication date or datetime as part of the file name in ISO format e.g. `some_data_source_2025-11-20T1100.parquet`.
+ * For some data sources there is a single latest version, others publish data for multiple time periods (usually months) in which case we're interested in the latest version _for each period_. In this latter case, fetchers should name their files with the related period first followed by whatever is needed to make them sort correctly. For example you might have: `some_data_source_2025-01-01_published_2025-02-10T1300.parquet`. Using this structure for names means that they will work with the `get_latest_files_by_date()` helper. 
+ * Fetchers should preserve the semantics of the data files they fetch as closely as possible but should feel free to change the format so as to make them more compact to store and easier to query.
+ * For tabular data the most appropriate format will almost always be Parquet. It is both much more compact than the equivalent CSV and can be queried efficiently. This means we can use DuckDB to run queries directly against our original fetched data and efficiently answer questions like "when did this value first appear in the field?". It is also a standard archival format which can be read by many other libraries and services e.g. it can be queried directly in Google BigQuery.
+ * In line with the "preserve semantics" requirement, Parquet files produced from CSV should use strings for all columns and not attempt to guess what types they might be. Type conversion can happen at the point we ingest the data. There is a `csv_to_parquet()` helper which does the right thing here.
 
 
 
