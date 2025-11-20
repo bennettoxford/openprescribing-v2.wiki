@@ -1,5 +1,3 @@
-# Data App Architecture
-
 The `data` app has three responsibilities: fetching, ingesting and querying data.
 
 ## Fetching and ingesting
