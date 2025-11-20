@@ -132,3 +132,5 @@ with rxdb.get_cursor() as cursor:
 The result of this is a 2D array where the rows represent practices and the columns represent dates.
 
 To make working with such objects easier the type returned is a custom `LabelledMatrix` object. This is a thin wrapper around the underlying `numpy.ndarray` object we use to store the values, but it carries with it labels for the rows and columns – which in this case are practice IDs (as strings like `"K81645"`) and dates (as `datetime.date()` values).
+
+...
