@@ -30,9 +30,13 @@ This is responsible for everything else which includes the web frontend, renderi
 
 It has its own database which can run on any reasonable RDBMS (e.g. Postgres) and stores user data, alert subscriptions, saved searches etc.
 
-The `web` app has read-only access to the `data` app databases. This is both via the standard Django mechanisms of importing models from `data` and running ORM queries, and also via any methods which the `data` app makes available for interacting with the data in DuckDB.
-
 This should be regularly backed up and, as it may contain user PII, treated with appropriate sensitivity.
+
+The `web` app has read-only access to data managed by the `data` app. It does so via two interfaces:
+ * Standard Django models imported from `openprescribing.data.models` and used in the normal way.
+ * Functions exposed by the `openprescribing.data.rxdb` module.
+
+The `rxdb` interface provides methods for executing SQL queries against the practice-level data, and efficiently handling the results. 
 
 
 ## Fetching and ingesting
