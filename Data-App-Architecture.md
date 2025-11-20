@@ -1,8 +1,10 @@
+# Data App Architecture
+
 The `data` app has three responsibilities: fetching, ingesting and querying data.
 
 ## Fetching and ingesting
 
-We treat fetching and ingesting as separate steps: fetching involves pulling in data from an external source and persisting it to disk in an appropriate format; ingesting involves processing that data and writing it into the database.
+Though they are closely related, we treat fetching and ingesting as separate steps: fetching involves pulling in data from an external source and persisting it to disk in an appropriate format; ingesting involves processing that data and writing it into the database.
 
 We will have many different fetchers and ingestors. We'd expect them _mostly_ to line up one-to-one but not completely: there will be ingestors which use data fetched from multiple sources, or multiple different ingestors using the same fetched data.
 
@@ -53,3 +55,8 @@ Both fetchers and ingestors should follow some common key principles:
  * Updates to the DuckDB database (which are currently only done by the `prescribing` ingestor) must be done by building an entirely new temporary database file and then swapping it into place and the end of the process.
  * Also in keeping with the common principles, ingestors must be able to quickly determine if there is any new data for them to ingest. They do so by recording the names of files they ingest using the `IngestedFile` ORM model. This model has some helper methods to make this easier.
  * A common pattern for ingestors is to use DuckDB to mount the various source Parquet files as if they were tables in a database. These can then be queried and the results written to the actual database. This can make for a much simpler implementation than a more traditional approach of reading the source data line-by-line and building up various structures in memory.
+
+
+## Querying
+
+...
