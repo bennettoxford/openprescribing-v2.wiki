@@ -1,5 +1,3 @@
-# Basic architectural principles
-
 The `openprescribing` Django project is split into two apps: `data` and `web`.
 
 
