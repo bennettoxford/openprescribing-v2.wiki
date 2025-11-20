@@ -1,7 +1,7 @@
 The `openprescribing` Django project is split into two apps: `web` and `data`.
 
 
-## The `web` app
+# The `web` app
 
 This is responsible for everything user-facing which includes the web frontend, rendering charts, managing alert subscriptions and sending emails.
 
@@ -18,7 +18,7 @@ The `rxdb` interface provides methods for executing SQL queries against the prac
 The `web` app as it currently exists serves as a minimal demonstration of the functionality of the `data` app. We expect it to change significantly and none of the choices currently made in building it should be taken as foundational.
 
 
-## The `data` app
+# The `data` app
 
 This is responsible for fetching, ingesting and querying prescribing data and all related metadata. Note that "querying" here involves not just issuing SQL queries but also any heavy number crunching required to make the results useful. It doesn't do anything related to the web frontend, or with managing users or sending emails etc. 
 
