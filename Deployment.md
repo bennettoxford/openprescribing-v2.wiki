@@ -13,3 +13,5 @@ On dokku5, run:
 ## File storage
 
 `/var/lib/dokku/data/storage/openprescribing/` is mounted inside the running docker container at `/storage/`.
+
+`/mnt/volume_lon1_openprescribing/downloads` is inside the running docker container mounted at `/downloads/`.
