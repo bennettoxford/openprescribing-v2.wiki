@@ -53,6 +53,11 @@ Define any sensitive config:
   # If re-deploying just generate a new one of these with:
   #   head -c 45 /dev/urandom | base64
   DJANGO_SECRET_KEY='[XXXXX]'
+
+  # Channel ID of the `#openprescribing` channel
+  SLACK_CHANNEL_ID='[XXXXX]'
+  # Use the token from Bitwarden: `BENNETTBOT_SLACK_BOT_TOKEN`
+  SLACK_API_TOKEN='[XXXXX]'
 )
 ```
 
