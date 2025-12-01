@@ -79,47 +79,4 @@ dokku git:from-image "$app" ghcr.io/bennettoxford/openprescribing-v2
 
 ## Cron configuration
 
-The app currently runs a single, nightly cron job (defined in `app.json`) which attempts to fetch and ingest any new data. If this finds anything new (or if it encounters an error) it will email an address which automatically posts into the `#openprescribing` Slack channel.
-
-This address can be found on the channel settings on Slack.
-
-We need to configure Dokku's cron system to use it:
-```bash
-dokku cron:set --global mailto [ADDRESS_WITH_TOKEN]@bennettoxford.slack.com
-dokku cron:set --global mailfrom openprescribing@dokku5.ebmdatalab.net
-```
-
-We also need a minimal outgoing mail config to allow our server to send to Slack:
-```bash
-sudo apt install postfix
-```
-
-And add some settings to `/etc/postfix/main.cf`:
-```ini
-myhostname = dokku5.ebmdatalab.net
-
-# set envelope-from domain (helps with some MXs)
-myorigin = $myhostname
-
-# outbound-only: do not listen on all interfaces
-inet_interfaces = loopback-only
-
-# do not accept mail for local domains
-mydestination =
-
-# restrict who can use the server to localhost
-mynetworks = 127.0.0.0/8
-
-# keep local delivery minimal (no local mailboxes required)
-local_transport = error:local delivery disabled
-
-# no relayhost → do direct MX delivery
-relayhost =
-
-# SMTP client TLS: opportunistic TLS for outbound connections
-smtp_tls_security_level = may
-smtp_tls_protocols = !SSLv2, !SSLv3
-smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
-```
-
-Presumably in future we'll write some wrapper around the cron command which posts the output to Slack using the API at which point we can just uninstall `postfix`.
+The app currently runs a single, nightly cron job (defined in `app.json`) which attempts to fetch and ingest any new data. If this finds anything new (or if it encounters an error) it will post a message to the `#openprescribing` Slack channel using the credentials supplied in the `SLACK_*` environment variables.
