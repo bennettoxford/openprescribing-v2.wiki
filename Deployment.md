@@ -16,6 +16,10 @@ On dokku5, run:
 
 `/mnt/volume_lon1_openprescribing/downloads` is inside the running docker container mounted at `/downloads/`.
 
+`/mnt/volume_lon1_duckdb_tmp2/duckdb_tmp` is inside the running docker container mounted at `/duckdb_tmp/`.
+
+Note that `/duckdb_tmp/` currently requires ~351GB of free space for the prescribing ingest to spill temporary tables to disk, so that it doesn't run out of free memory & get oom killed. Verify that it matches the environment variable `DUCKDB_TMP_DIRECTORY`.
+
 ## Initial setup
 
 Assume we have a server correctly configured by the [sysadmin](https://github.com/bennettoxford/sysadmin) tooling with the role `dokku5`. This will ensure that Dokku is installed and configured with the necessary plugins and that an `openprescribing` user has been created.
@@ -42,6 +46,7 @@ dokku storage:mount "$app" "/var/lib/dokku/data/storage/$app:/storage"
 sudo mkdir -p /mnt/volume_lon1_openprescribing/downloads
 sudo chown "$user:$user" /mnt/volume_lon1_openprescribing/downloads
 dokku storage:mount "$app" /mnt/volume_lon1_openprescribing/downloads:/downloads
+dokku storage:mount "$app" /mnt/volume_lon1_duckdb_tmp2/duckdb_tmp:/duckdb_tmp
 
 # Run app as correct user, both the deployed services and one-off commands
 dokku docker-options:add "$app" deploy,run "--user=$(id -u $user):$(id -g $user)"
